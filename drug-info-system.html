@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drug Information System — Clinical Pharmacist Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d1117;
+  --bg2: #161b22;
+  --bg3: #21262d;
+  --bg4: #30363d;
+  --border: #30363d;
+  --border2: #484f58;
+  --text: #e6edf3;
+  --text2: #8b949e;
+  --text3: #6e7681;
+  --blue: #58a6ff;
+  --blue-bg: #0d2042;
+  --blue-dim: #1f3a6e;
+  --teal: #39d353;
+  --teal-bg: #0d2a1a;
+  --amber: #e3b341;
+  --amber-bg: #2d1f00;
+  --red: #f85149;
+  --red-bg: #2d0e0e;
+  --green: #3fb950;
+  --green-bg: #0d2a1a;
+  --purple: #a5a3ff;
+  --purple-bg: #1e1b4b;
+  --accent: #58a6ff;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --font: 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* === LAYOUT === */
+.app-shell {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  grid-template-rows: 56px 1fr;
+  min-height: 100vh;
+}
+.topbar {
+  grid-column: 1/-1;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 1.5rem;
+  gap: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.sidebar {
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  padding: 1rem 0;
+  position: sticky;
+  top: 56px;
+  height: calc(100vh - 56px);
+  overflow-y: auto;
+}
+.main {
+  padding: 2rem;
+  max-width: 900px;
+}
+
+/* === TOPBAR === */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-icon {
+  width: 32px; height: 32px;
+  background: var(--blue-dim);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.logo-text {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.3px;
+}
+.logo-sub {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: -2px;
+}
+.topbar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.badge {
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.badge-blue { background: var(--blue-dim); color: var(--blue); }
+.badge-green { background: var(--green-bg); color: var(--green); }
+
+/* === SIDEBAR === */
+.sidebar-section { margin-bottom: 1.5rem; }
+.sidebar-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  text-transform: uppercase;
+  padding: 0 1rem 6px;
+}
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 1rem;
+  font-size: 13px;
+  color: var(--text2);
+  cursor: pointer;
+  border-left: 2px solid transparent;
+  transition: all 0.15s;
+}
+.sidebar-item:hover { background: var(--bg3); color: var(--text); }
+.sidebar-item.active {
+  background: rgba(88,166,255,0.08);
+  color: var(--blue);
+  border-left-color: var(--blue);
+}
+.sidebar-item .icon { width: 16px; text-align: center; font-size: 14px; }
+
+.quick-history {
+  margin: 0 0.75rem;
+}
+.history-item {
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--text3);
+  border-radius: var(--radius);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s;
+}
+.history-item:hover { background: var(--bg3); color: var(--text2); }
+.history-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--blue-dim); }
+
+/* === MAIN CONTENT === */
+.page-header {
+  margin-bottom: 1.5rem;
+  animation: fadeUp 0.4s ease;
+}
+.page-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.page-subtitle {
+  font-size: 13px;
+  color: var(--text3);
+}
+
+/* === SEARCH BOX === */
+.search-container {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+  animation: fadeUp 0.5s ease;
+}
+.search-main {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 1rem;
+}
+.search-input-wrap {
+  flex: 1;
+  position: relative;
+}
+.search-icon {
+  position: absolute;
+  left: 12px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--text3);
+  font-size: 14px;
+  pointer-events: none;
+}
+#drugInput {
+  width: 100%;
+  padding: 10px 14px 10px 36px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  transition: border-color 0.15s;
+}
+#drugInput:focus {
+  outline: none;
+  border-color: var(--blue);
+  background: var(--bg);
+}
+#drugInput::placeholder { color: var(--text3); }
+
+.btn {
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text2);
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.btn:hover { background: var(--bg4); color: var(--text); }
+.btn-primary {
+  background: var(--blue-dim);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.btn-primary:hover {
+  background: rgba(88,166,255,0.2);
+}
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+
+/* === PARAMS GRID === */
+.params-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-bottom: 1rem;
+}
+.param-field { display: flex; flex-direction: column; gap: 4px; }
+.param-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.param-input, .param-select {
+  padding: 7px 10px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  transition: border-color 0.15s;
+}
+.param-input:focus, .param-select:focus {
+  outline: none;
+  border-color: var(--blue);
+}
+.param-input::placeholder { color: var(--text3); }
+.param-select option { background: var(--bg3); }
+
+/* === QUERY TYPES === */
+.query-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+.qt {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  color: var(--text3);
+  background: transparent;
+  font-family: var(--font);
+  transition: all 0.15s;
+  user-select: none;
+}
+.qt:hover { border-color: var(--border2); color: var(--text2); }
+.qt.active {
+  background: var(--blue-dim);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+/* === RESULT AREA === */
+.result-wrap {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  min-height: 320px;
+  animation: fadeUp 0.6s ease;
+  overflow: hidden;
+}
+.result-topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg3);
+}
+.result-drug-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+.result-drug-sub {
+  font-size: 12px;
+  color: var(--text3);
+  margin-top: 1px;
+}
+.result-body { padding: 1.25rem; }
+
+/* === LOADING === */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  gap: 1rem;
+}
+.loading-spinner {
+  width: 36px; height: 36px;
+  border: 2px solid var(--border);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+.loading-text { font-size: 13px; color: var(--text3); }
+.loading-sources {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.loading-source {
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  background: var(--bg3);
+  color: var(--text3);
+  border: 1px solid var(--border);
+}
+.loading-source.active { background: var(--blue-dim); color: var(--blue); border-color: var(--blue); animation: pulse 1s ease infinite; }
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
+
+/* === EMPTY STATE === */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  gap: 0.75rem;
+}
+.empty-icon {
+  width: 56px; height: 56px;
+  background: var(--bg3);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+}
+.empty-title { font-size: 15px; font-weight: 500; color: var(--text2); }
+.empty-sub { font-size: 13px; color: var(--text3); text-align: center; }
+
+/* === RESULT SECTIONS === */
+.r-section { margin-bottom: 1.5rem; }
+.r-section:last-child { margin-bottom: 0; }
+.r-section-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.r-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text3);
+}
+.r-section-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.r-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.r-table th {
+  text-align: left;
+  padding: 7px 10px;
+  background: var(--bg3);
+  color: var(--text3);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--border);
+}
+.r-table th:first-child { border-radius: 6px 0 0 0; }
+.r-table th:last-child { border-radius: 0 6px 0 0; }
+.r-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: top;
+  line-height: 1.5;
+}
+.r-table tr:last-child td { border-bottom: none; }
+.r-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+.dose-highlight {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--blue);
+  background: var(--blue-bg);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* === TAGS === */
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  margin: 2px;
+}
+.tag-major { background: var(--red-bg); color: var(--red); }
+.tag-moderate { background: var(--amber-bg); color: var(--amber); }
+.tag-minor { background: var(--green-bg); color: var(--green); }
+.tag-info { background: var(--blue-bg); color: var(--blue); }
+.tag-warn { background: var(--amber-bg); color: var(--amber); }
+.tag-danger { background: var(--red-bg); color: var(--red); }
+.tag-ok { background: var(--green-bg); color: var(--green); }
+.tag-purple { background: var(--purple-bg); color: var(--purple); }
+
+/* === INTERACTION CARDS === */
+.ix-list { display: flex; flex-direction: column; gap: 8px; }
+.ix-card {
+  display: flex;
+  gap: 0;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.ix-sev-bar { width: 4px; flex-shrink: 0; }
+.sev-major { background: var(--red); }
+.sev-moderate { background: var(--amber); }
+.sev-minor { background: var(--green); }
+.ix-body { padding: 10px 12px; flex: 1; }
+.ix-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.ix-drug { font-size: 13px; font-weight: 600; color: var(--text); }
+.ix-effect { font-size: 12px; color: var(--text2); }
+.ix-management { font-size: 12px; color: var(--blue); margin-top: 4px; }
+
+/* === CLINICAL PEARL === */
+.pearl-box {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--blue);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.7;
+}
+
+/* === REFERENCES === */
+.ref-list { display: flex; flex-direction: column; gap: 6px; }
+.ref-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--bg3);
+  border-radius: var(--radius);
+  font-size: 12px;
+}
+.ref-badge {
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  font-family: var(--mono);
+  flex-shrink: 0;
+  background: var(--blue-dim);
+  color: var(--blue);
+}
+.ref-content { flex: 1; }
+.ref-source { font-weight: 600; color: var(--text); }
+.ref-detail { color: var(--text3); margin-top: 1px; }
+
+/* === ACTION ROW === */
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 1rem;
+  margin-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+.action-btn {
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-family: var(--font);
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text3);
+  transition: all 0.15s;
+}
+.action-btn:hover { background: var(--bg4); color: var(--text); border-color: var(--border2); }
+
+/* === QUICK TOOLS === */
+.quick-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 1rem;
+  animation: fadeUp 0.7s ease;
+}
+.quick-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.quick-card:hover { background: var(--bg3); border-color: var(--border2); }
+.quick-card-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+.quick-card-sub { font-size: 11px; color: var(--text3); }
+
+/* === RENAL CALCULATOR === */
+.calc-box {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  margin-top: 0;
+}
+.calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+.calc-result {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  text-align: center;
+}
+.calc-result-val {
+  font-family: var(--mono);
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--blue);
+}
+.calc-result-label { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+/* === ANIMATIONS === */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* === NOTIFICATION === */
+.notif {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--text);
+  z-index: 999;
+  animation: fadeUp 0.3s ease;
+  max-width: 300px;
+}
+
+/* === TABS === */
+.tab-row {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.5rem;
+}
+.tab {
+  padding: 8px 16px;
+  font-size: 13px;
+  color: var(--text3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+  font-family: var(--font);
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+}
+.tab:hover { color: var(--text2); }
+.tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+/* === DISCLAIMER === */
+.disclaimer {
+  margin-top: 1rem;
+  padding: 10px 14px;
+  background: rgba(232,179,65,0.07);
+  border: 1px solid rgba(232,179,65,0.2);
+  border-radius: var(--radius);
+  font-size: 11px;
+  color: var(--amber);
+  line-height: 1.6;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 768px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .main { padding: 1rem; }
+  .params-grid { grid-template-columns: 1fr 1fr; }
+  .quick-tools { grid-template-columns: 1fr; }
+  .calc-grid { grid-template-columns: 1fr; }
+}
+
+/* === SCROLLBAR === */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border2); }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="logo">
+      <div class="logo-icon">💊</div>
+      <div>
+        <div class="logo-text">Drug Information System</div>
+        <div class="logo-sub">Clinical Pharmacist Tool</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="badge badge-blue">AI-Powered</span>
+      <span class="badge badge-green" id="statusBadge">● Ready</span>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">เมนูหลัก</div>
+      <div class="sidebar-item active" onclick="showPage('search')">
+        <span class="icon">🔍</span> ค้นหาข้อมูลยา
+      </div>
+      <div class="sidebar-item" onclick="showPage('calc')">
+        <span class="icon">🧮</span> Renal Dose Calculator
+      </div>
+      <div class="sidebar-item" onclick="showPage('interaction')">
+        <span class="icon">⚠️</span> Drug Interaction Checker
+      </div>
+      <div class="sidebar-item" onclick="showPage('pediatric')">
+        <span class="icon">👶</span> Pediatric Dose Calculator
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">ค้นหาล่าสุด</div>
+      <div class="quick-history" id="historyList">
+        <div style="font-size:12px;color:var(--text3);padding:4px 10px;">ยังไม่มีประวัติการค้นหา</div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">แหล่งข้อมูล</div>
+      <div class="sidebar-item"><span class="icon">📗</span> Lexicomp</div>
+      <div class="sidebar-item"><span class="icon">📘</span> Micromedex</div>
+      <div class="sidebar-item"><span class="icon">📕</span> FDA / DailyMed</div>
+      <div class="sidebar-item"><span class="icon">📙</span> PubMed / Clinical</div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- PAGE: SEARCH -->
+    <div id="page-search">
+      <div class="page-header">
+        <div class="page-title">ค้นหาข้อมูลยา</div>
+        <div class="page-subtitle">ดึงข้อมูลจากฐานข้อมูลที่น่าเชื่อถือ พร้อม Reference อ้างอิง</div>
+      </div>
+
+      <div class="search-container">
+        <div class="search-main">
+          <div class="search-input-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="drugInput" placeholder="ชื่อยา เช่น Vancomycin, Metformin, Amoxicillin-Clavulanate..." autocomplete="off" />
+          </div>
+          <button class="btn btn-primary" onclick="searchDrug()">ค้นหา</button>
+          <button class="btn" onclick="clearResult()">ล้าง</button>
+        </div>
+
+        <div class="params-grid">
+          <div class="param-field">
+            <label class="param-label">ประเภทผู้ป่วย</label>
+            <select class="param-select" id="patientType">
+              <option value="adult">ผู้ใหญ่ (Adult)</option>
+              <option value="pediatric">เด็ก (Pediatric)</option>
+              <option value="elderly">ผู้สูงอายุ (≥65 ปี)</option>
+              <option value="neonate">ทารกแรกเกิด (Neonate)</option>
+            </select>
+          </div>
+          <div class="param-field">
+            <label class="param-label">น้ำหนัก (kg)</label>
+            <input type="number" class="param-input" id="weight" placeholder="เช่น 60" min="0.5" max="300">
+          </div>
+          <div class="param-field">
+            <label class="param-label">CrCl / eGFR (ml/min)</label>
+            <input type="number" class="param-input" id="crcl" placeholder="เช่น 45" min="0" max="200">
+          </div>
+          <div class="param-field">
+            <label class="param-label">การทำงานของตับ</label>
+            <select class="param-select" id="hepatic">
+              <option value="normal">ปกติ</option>
+              <option value="mild">บกพร่องเล็กน้อย (Child-Pugh A)</option>
+              <option value="moderate">บกพร่องปานกลาง (Child-Pugh B)</option>
+              <option value="severe">บกพร่องรุนแรง (Child-Pugh C)</option>
+            </select>
+          </div>
+          <div class="param-field">
+            <label class="param-label">ยาที่ใช้ร่วม (Interacting drugs)</label>
+            <input type="text" class="param-input" id="coMeds" placeholder="เช่น Warfarin, Digoxin">
+          </div>
+          <div class="param-field">
+            <label class="param-label">ข้อมูลพิเศษ</label>
+            <input type="text" class="param-input" id="special" placeholder="เช่น ตั้งครรภ์, ให้นมบุตร, HD">
+          </div>
+        </div>
+
+        <div class="query-types">
+          <span class="qt active" data-type="dosing" onclick="toggleQT(this)">โดส & การบริหาร</span>
+          <span class="qt active" data-type="renal" onclick="toggleQT(this)">Renal Adjustment</span>
+          <span class="qt active" data-type="hepatic" onclick="toggleQT(this)">Hepatic Adjustment</span>
+          <span class="qt active" data-type="interaction" onclick="toggleQT(this)">Drug Interactions</span>
+          <span class="qt" data-type="contraindication" onclick="toggleQT(this)">ข้อห้าม & ข้อควรระวัง</span>
+          <span class="qt" data-type="monitoring" onclick="toggleQT(this)">Therapeutic Monitoring</span>
+          <span class="qt" data-type="pregnancy" onclick="toggleQT(this)">Pregnancy / Lactation</span>
+          <span class="qt" data-type="ivcompat" onclick="toggleQT(this)">IV Compatibility</span>
+          <span class="qt" data-type="adr" onclick="toggleQT(this)">Adverse Effects</span>
+        </div>
+      </div>
+
+      <div class="result-wrap" id="resultArea">
+        <div class="empty-state">
+          <div class="empty-icon">💊</div>
+          <div class="empty-title">พร้อมรับคำถาม Drug Information</div>
+          <div class="empty-sub">กรอกชื่อยา ตั้งค่าพารามิเตอร์ผู้ป่วย<br>แล้วกดค้นหาเพื่อดูข้อมูลพร้อม Reference</div>
+        </div>
+      </div>
+
+      <div class="disclaimer">
+        ⚠️ ข้อมูลนี้เป็นเครื่องมือสนับสนุนการตัดสินใจทางคลินิกเท่านั้น ควรนำไปใช้ร่วมกับวิจารณญาณของบุคลากรทางการแพทย์และแนวทางการรักษาของสถาบัน ไม่ควรใช้เป็นแนวทางเดียวในการรักษา
+      </div>
+    </div>
+
+    <!-- PAGE: RENAL CALCULATOR -->
+    <div id="page-calc" style="display:none">
+      <div class="page-header">
+        <div class="page-title">Renal Dose Calculator</div>
+        <div class="page-subtitle">คำนวณ CrCl ด้วยสูตร Cockcroft-Gault และแนะนำการปรับโดส</div>
+      </div>
+
+      <div class="calc-box">
+        <div class="tab-row">
+          <button class="tab active" onclick="switchCalcTab('cg',this)">Cockcroft-Gault</button>
+          <button class="tab" onclick="switchCalcTab('mdrd',this)">MDRD (eGFR)</button>
+          <button class="tab" onclick="switchCalcTab('ckdepi',this)">CKD-EPI</button>
+        </div>
+
+        <div id="calc-cg">
+          <div class="calc-grid">
+            <div class="param-field">
+              <label class="param-label">อายุ (ปี)</label>
+              <input type="number" class="param-input" id="calc-age" placeholder="เช่น 65" oninput="calcCrCl()">
+            </div>
+            <div class="param-field">
+              <label class="param-label">เพศ</label>
+              <select class="param-select" id="calc-sex" onchange="calcCrCl()">
+                <option value="male">ชาย</option>
+                <option value="female">หญิง</option>
+              </select>
+            </div>
+            <div class="param-field">
+              <label class="param-label">น้ำหนัก (kg)</label>
+              <input type="number" class="param-input" id="calc-weight" placeholder="เช่น 60" oninput="calcCrCl()">
+            </div>
+            <div class="param-field">
+              <label class="param-label">Serum Creatinine (mg/dL)</label>
+              <input type="number" class="param-input" id="calc-scr" placeholder="เช่น 1.5" step="0.1" oninput="calcCrCl()">
+            </div>
+          </div>
+
+          <div class="calc-result" id="crclResult">
+            <div class="calc-result-val" id="crclVal">—</div>
+            <div class="calc-result-label">CrCl (ml/min) — Cockcroft-Gault</div>
+          </div>
+          <div id="ckdStage" style="margin-top:10px;"></div>
+        </div>
+
+        <div id="calc-mdrd" style="display:none">
+          <div class="calc-grid">
+            <div class="param-field">
+              <label class="param-label">อายุ (ปี)</label>
+              <input type="number" class="param-input" id="mdrd-age" placeholder="เช่น 65" oninput="calcMDRD()">
+            </div>
+            <div class="param-field">
+              <label class="param-label">เพศ</label>
+              <select class="param-select" id="mdrd-sex" onchange="calcMDRD()">
+                <option value="male">ชาย</option>
+                <option value="female">หญิง</option>
+              </select>
+            </div>
+            <div class="param-field">
+              <label class="param-label">Serum Creatinine (mg/dL)</label>
+              <input type="number" class="param-input" id="mdrd-scr" placeholder="เช่น 1.5" step="0.1" oninput="calcMDRD()">
+            </div>
+            <div class="param-field">
+              <label class="param-label">เชื้อชาติ</label>
+              <select class="param-select" id="mdrd-race" onchange="calcMDRD()">
+                <option value="other">ไม่ใช่คนผิวดำ</option>
+                <option value="black">คนผิวดำ (African American)</option>
+              </select>
+            </div>
+          </div>
+          <div class="calc-result">
+            <div class="calc-result-val" id="mdrdVal">—</div>
+            <div class="calc-result-label">eGFR ml/min/1.73m² — MDRD</div>
+          </div>
+        </div>
+
+        <div id="calc-ckdepi" style="display:none">
+          <div class="calc-grid">
+            <div class="param-field">
+              <label class="param-label">อายุ (ปี)</label>
+              <input type="number" class="param-input" id="epi-age" placeholder="เช่น 65" oninput="calcCKDEPI()">
+            </div>
+            <div class="param-field">
+              <label class="param-label">เพศ</label>
+              <select class="param-select" id="epi-sex" onchange="calcCKDEPI()">
+                <option value="male">ชาย</option>
+                <option value="female">หญิง</option>
+              </select>
+            </div>
+            <div class="param-field">
+              <label class="param-label">Serum Creatinine (mg/dL)</label>
+              <input type="number" class="param-input" id="epi-scr" placeholder="เช่น 1.5" step="0.1" oninput="calcCKDEPI()">
+            </div>
+          </div>
+          <div class="calc-result">
+            <div class="calc-result-val" id="epiVal">—</div>
+            <div class="calc-result-label">eGFR ml/min/1.73m² — CKD-EPI 2021</div>
+          </div>
+        </div>
+
+        <div style="margin-top:1rem; display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="searchFromCalc()">ค้นหาข้อมูลการปรับโดส →</button>
+          <input type="text" class="param-input" id="calcDrug" placeholder="ชื่อยาที่ต้องการปรับโดส" style="flex:1;min-width:180px;">
+        </div>
+      </div>
+
+      <div id="calcResult" style="margin-top:1rem;"></div>
+    </div>
+
+    <!-- PAGE: INTERACTION CHECKER -->
+    <div id="page-interaction" style="display:none">
+      <div class="page-header">
+        <div class="page-title">Drug Interaction Checker</div>
+        <div class="page-subtitle">ตรวจสอบปฏิกิริยาระหว่างยา พร้อมระดับความรุนแรงและการจัดการ</div>
+      </div>
+
+      <div class="search-container">
+        <div style="margin-bottom:0.75rem;">
+          <label class="param-label" style="display:block;margin-bottom:6px;">รายการยา (ใส่ทีละตัว กด Enter หรือกดปุ่ม +)</label>
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <input type="text" class="param-input" id="ixDrugInput" placeholder="เช่น Warfarin, Aspirin, Metformin..." style="flex:1" onkeydown="if(event.key==='Enter')addIxDrug()">
+            <button class="btn" onclick="addIxDrug()">+ เพิ่ม</button>
+          </div>
+          <div id="ixDrugTags" style="display:flex;flex-wrap:wrap;gap:6px;min-height:30px;"></div>
+        </div>
+        <button class="btn btn-primary" onclick="checkInteraction()" style="margin-top:0.5rem;">ตรวจสอบ Interaction</button>
+      </div>
+
+      <div id="ixResult" style="margin-top:1rem;">
+        <div class="result-wrap">
+          <div class="empty-state">
+            <div class="empty-icon">⚠️</div>
+            <div class="empty-title">เพิ่มรายการยาเพื่อตรวจสอบ</div>
+            <div class="empty-sub">เพิ่มยาอย่างน้อย 2 รายการ</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: PEDIATRIC CALCULATOR -->
+    <div id="page-pediatric" style="display:none">
+      <div class="page-header">
+        <div class="page-title">Pediatric Dose Calculator</div>
+        <div class="page-subtitle">คำนวณโดสยาในเด็กตาม Weight-based dosing พร้อม Maximum dose</div>
+      </div>
+
+      <div class="search-container">
+        <div class="params-grid">
+          <div class="param-field">
+            <label class="param-label">ชื่อยา</label>
+            <input type="text" class="param-input" id="pedDrug" placeholder="เช่น Amoxicillin">
+          </div>
+          <div class="param-field">
+            <label class="param-label">น้ำหนัก (kg)</label>
+            <input type="number" class="param-input" id="pedWeight" placeholder="เช่น 15" oninput="updatePedCalc()">
+          </div>
+          <div class="param-field">
+            <label class="param-label">อายุ</label>
+            <input type="text" class="param-input" id="pedAge" placeholder="เช่น 3 ปี, 6 เดือน">
+          </div>
+          <div class="param-field">
+            <label class="param-label">ข้อบ่งใช้</label>
+            <input type="text" class="param-input" id="pedIndication" placeholder="เช่น ติดเชื้อทางเดินหายใจ">
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="searchPediatric()">คำนวณโดสเด็ก</button>
+      </div>
+
+      <div id="pedResult" style="margin-top:1rem;">
+        <div class="result-wrap">
+          <div class="empty-state">
+            <div class="empty-icon">👶</div>
+            <div class="empty-title">กรอกข้อมูลเด็กและชื่อยา</div>
+            <div class="empty-sub">ระบุน้ำหนักเพื่อคำนวณโดสที่แม่นยำ</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const API_KEY_NOTE = ''; // ใส่ Anthropic API key ที่นี่ถ้าต้องการ self-host
+
+let activeQTypes = new Set(['dosing','renal','hepatic','interaction']);
+let searchHistory = JSON.parse(localStorage.getItem('drugSearchHistory') || '[]');
+let ixDrugs = [];
+
+// ===== INIT =====
+window.onload = () => {
+  renderHistory();
+  document.getElementById('drugInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') searchDrug();
+  });
+};
+
+// ===== NAVIGATION =====
+function showPage(page) {
+  ['search','calc','interaction','pediatric'].forEach(p => {
+    document.getElementById(`page-${p}`).style.display = p === page ? 'block' : 'none';
+  });
+  document.querySelectorAll('.sidebar-item').forEach((el,i) => el.classList.remove('active'));
+  const items = document.querySelectorAll('.sidebar-item');
+  const idx = ['search','calc','interaction','pediatric'].indexOf(page);
+  if (items[idx]) items[idx].classList.add('active');
+}
+
+// ===== QUERY TYPES =====
+function toggleQT(el) {
+  const type = el.dataset.type;
+  if (activeQTypes.has(type)) { activeQTypes.delete(type); el.classList.remove('active'); }
+  else { activeQTypes.add(type); el.classList.add('active'); }
+}
+
+// ===== HISTORY =====
+function addHistory(drug) {
+  searchHistory = [drug, ...searchHistory.filter(d => d !== drug)].slice(0, 8);
+  localStorage.setItem('drugSearchHistory', JSON.stringify(searchHistory));
+  renderHistory();
+}
+
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  if (!searchHistory.length) {
+    el.innerHTML = '<div style="font-size:12px;color:var(--text3);padding:4px 10px;">ยังไม่มีประวัติ</div>';
+    return;
+  }
+  el.innerHTML = searchHistory.map(d => `
+    <div class="history-item" onclick="quickSearch('${d}')">
+      <div class="history-dot"></div> ${d}
+    </div>`).join('');
+}
+
+function quickSearch(drug) {
+  document.getElementById('drugInput').value = drug;
+  showPage('search');
+  searchDrug();
+}
+
+// ===== MAIN SEARCH =====
+async function searchDrug() {
+  const drug = document.getElementById('drugInput').value.trim();
+  if (!drug) { showNotif('กรุณากรอกชื่อยา'); return; }
+
+  const weight = document.getElementById('weight').value;
+  const crcl   = document.getElementById('crcl').value;
+  const hepatic = document.getElementById('hepatic').value;
+  const patientType = document.getElementById('patientType').value;
+  const coMeds = document.getElementById('coMeds').value;
+  const special = document.getElementById('special').value;
+
+  setStatus('searching');
+  addHistory(drug);
+
+  document.getElementById('resultArea').innerHTML = `
+    <div class="loading-state">
+      <div class="loading-spinner"></div>
+      <div class="loading-text">กำลังค้นหาข้อมูล <strong>${drug}</strong>...</div>
+      <div class="loading-sources">
+        <span class="loading-source active">Web Search</span>
+        <span class="loading-source">Lexicomp</span>
+        <span class="loading-source">Micromedex</span>
+        <span class="loading-source">FDA</span>
+        <span class="loading-source">PubMed</span>
+      </div>
+    </div>`;
+
+  const ptMap = { adult:'ผู้ใหญ่ (Adult)', pediatric:'เด็ก (Pediatric)', elderly:'ผู้สูงอายุ (Elderly ≥65y)', neonate:'ทารกแรกเกิด (Neonate)' };
+  const hepMap = { normal:'ปกติ', mild:'Child-Pugh A (mild)', moderate:'Child-Pugh B (moderate)', severe:'Child-Pugh C (severe)' };
+  const types = [...activeQTypes].join(', ');
+
+  const prompt = `คุณเป็น Clinical Pharmacist ผู้เชี่ยวชาญด้าน Drug Information ในโรงพยาบาลมหาวิทยาลัย ทำงานในระบบ Drug Information System สำหรับบุคลากรทางการแพทย์
+
+ให้ข้อมูลยา: **${drug}**
+ข้อมูลผู้ป่วย:
+- ประเภท: ${ptMap[patientType]}
+${weight ? `- น้ำหนัก: ${weight} kg` : ''}
+${crcl ? `- CrCl/eGFR: ${crcl} ml/min` : ''}
+- การทำงานของตับ: ${hepMap[hepatic]}
+${coMeds ? `- ยาที่ใช้ร่วม: ${coMeds}` : ''}
+${special ? `- ข้อมูลพิเศษ: ${special}` : ''}
+
+ต้องการข้อมูล: ${types}
+
+ตอบเป็นภาษาไทย เป็น JSON บริสุทธิ์ (ไม่มี markdown backtick) ตามโครงสร้างนี้:
+{
+  "drugName": "ชื่อยา generic (Brand name)",
+  "drugClass": "กลุ่มยา",
+  "indication": "ข้อบ่งใช้หลัก",
+  "dosing": [
+    {"group":"กลุ่มผู้ป่วย","dose":"ขนาดยา","route":"ทางให้ยา","frequency":"ความถี่","maxDose":"โดสสูงสุด","notes":"หมายเหตุ"}
+  ],
+  "renalAdjustment": [
+    {"crcl":"ช่วง CrCl เช่น >50","recommendation":"คำแนะนำ","notes":"หมายเหตุ"}
+  ],
+  "hepaticAdjustment": "คำแนะนำการปรับโดสในโรคตับ ละเอียด",
+  "interactions": [
+    {"drug":"ชื่อยา","severity":"Major หรือ Moderate หรือ Minor","mechanism":"กลไก","effect":"ผลที่เกิด","management":"การจัดการ"}
+  ],
+  "contraindications": ["ข้อห้ามใช้"],
+  "precautions": ["ข้อควรระวัง"],
+  "adverseEffects": {"common":["ผลข้างเคียงบ่อย"],"serious":["ผลข้างเคียงรุนแรง"]},
+  "monitoring": [{"parameter":"พารามิเตอร์","frequency":"ความถี่การ monitor","target":"ค่าเป้าหมาย"}],
+  "pregnancyCategory": "FDA Pregnancy Category หรือ ADEC",
+  "lactation": "ความปลอดภัยในมารดาให้นมบุตร",
+  "ivCompatibility": "ข้อมูล IV compatibility และการเตรียมยา ถ้ามี",
+  "clinicalPearls": "Clinical pearls ที่สำคัญสำหรับเภสัชกร 3-5 ข้อ",
+  "references": [
+    {"source":"ชื่อแหล่งข้อมูล เช่น Lexicomp, Micromedex, FDA label","detail":"รายละเอียดอ้างอิง","year":"ปี"}
+  ]
+}`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await resp.json();
+    const text = (data.content || []).map(b => b.type === 'text' ? b.text : '').join('\n');
+    let info;
+    try {
+      const clean = text.replace(/```json|```/g,'').trim();
+      const jsonStart = clean.indexOf('{');
+      const jsonEnd = clean.lastIndexOf('}');
+      info = JSON.parse(clean.slice(jsonStart, jsonEnd + 1));
+    } catch(e) { info = null; }
+    setStatus('ready');
+    if (info) renderDrugResult(info, drug);
+    else renderRawResult(text, drug);
+  } catch(e) {
+    setStatus('error');
+    document.getElementById('resultArea').innerHTML = `
+      <div class="result-body" style="padding:2rem;color:var(--red);font-size:13px;">
+        เกิดข้อผิดพลาด: ${e.message}<br>
+        <span style="color:var(--text3);font-size:12px;margin-top:8px;display:block;">กรุณาตรวจสอบ API key และการเชื่อมต่ออินเทอร์เน็ต</span>
+      </div>`;
+  }
+}
+
+// ===== RENDER DRUG RESULT =====
+function renderDrugResult(info, query) {
+  const sevClass = s => s === 'Major' ? 'sev-major' : s === 'Moderate' ? 'sev-moderate' : 'sev-minor';
+  const sevTag   = s => s === 'Major' ? 'tag-major' : s === 'Moderate' ? 'tag-moderate' : 'tag-minor';
+
+  let h = `
+  <div class="result-topbar">
+    <div>
+      <div class="result-drug-name">${info.drugName || query}</div>
+      <div class="result-drug-sub">${info.drugClass || ''} ${info.indication ? '— ' + info.indication : ''}</div>
+    </div>
+    <span class="badge badge-blue" style="margin-left:auto;">AI + Web Search</span>
+  </div>
+  <div class="result-body">`;
+
+  // --- Dosing ---
+  if (info.dosing && info.dosing.length) {
+    h += section('โดสและการบริหารยา', `
+      <table class="r-table">
+        <thead><tr><th>กลุ่มผู้ป่วย</th><th>โดส</th><th>วิธีให้ / ความถี่</th><th>โดสสูงสุด</th><th>หมายเหตุ</th></tr></thead>
+        <tbody>` +
+      info.dosing.map(d => `<tr>
+        <td>${d.group||''}</td>
+        <td><span class="dose-highlight">${d.dose||''}</span></td>
+        <td>${d.route||''} ${d.frequency||''}</td>
+        <td style="color:var(--amber)">${d.maxDose||'—'}</td>
+        <td style="color:var(--text3)">${d.notes||'—'}</td>
+      </tr>`).join('') + `</tbody></table>`);
+  }
+
+  // --- Renal ---
+  if (info.renalAdjustment && info.renalAdjustment.length) {
+    h += section('Renal Dosing Adjustment', `
+      <table class="r-table">
+        <thead><tr><th>CrCl (ml/min)</th><th>คำแนะนำ</th><th>หมายเหตุ</th></tr></thead>
+        <tbody>` +
+      info.renalAdjustment.map(r => `<tr>
+        <td><span class="tag tag-info">${r.crcl||''}</span></td>
+        <td>${r.recommendation||''}</td>
+        <td style="color:var(--text3)">${r.notes||'—'}</td>
+      </tr>`).join('') + `</tbody></table>`);
+  }
+
+  // --- Hepatic ---
+  if (info.hepaticAdjustment) {
+    h += section('Hepatic Dosing Adjustment', `
+      <div style="font-size:13px;color:var(--text2);line-height:1.7;background:var(--bg3);padding:12px;border-radius:var(--radius);border-left:3px solid var(--amber);">
+        ${info.hepaticAdjustment}
+      </div>`);
+  }
+
+  // --- Interactions ---
+  if (info.interactions && info.interactions.length) {
+    h += section('Drug Interactions', `<div class="ix-list">` +
+      info.interactions.map(ix => `
+        <div class="ix-card">
+          <div class="ix-sev-bar ${sevClass(ix.severity)}"></div>
+          <div class="ix-body">
+            <div class="ix-top">
+              <span class="ix-drug">${ix.drug||''}</span>
+              <span class="tag ${sevTag(ix.severity)}">${ix.severity||''}</span>
+            </div>
+            ${ix.mechanism ? `<div style="font-size:11px;color:var(--text3);margin-bottom:3px;">กลไก: ${ix.mechanism}</div>` : ''}
+            <div class="ix-effect">${ix.effect||''}</div>
+            ${ix.management ? `<div class="ix-management">▶ ${ix.management}</div>` : ''}
+          </div>
+        </div>`).join('') + `</div>`);
+  }
+
+  // --- Adverse Effects ---
+  if (info.adverseEffects && (info.adverseEffects.common || info.adverseEffects.serious)) {
+    const ae = info.adverseEffects;
+    h += section('Adverse Effects', `
+      ${ae.common ? `<div style="margin-bottom:8px;"><span style="font-size:11px;color:var(--text3);display:block;margin-bottom:4px;">พบบ่อย:</span>${ae.common.map(a => `<span class="tag tag-ok">${a}</span>`).join('')}</div>` : ''}
+      ${ae.serious ? `<div><span style="font-size:11px;color:var(--text3);display:block;margin-bottom:4px;">รุนแรง:</span>${ae.serious.map(a => `<span class="tag tag-danger">${a}</span>`).join('')}</div>` : ''}`);
+  }
+
+  // --- Contraindications & Precautions ---
+  if ((info.contraindications && info.contraindications.length) || (info.precautions && info.precautions.length)) {
+    h += section('ข้อห้ามและข้อควรระวัง', `
+      ${info.contraindications ? `<div style="margin-bottom:8px;"><span style="font-size:11px;color:var(--text3);display:block;margin-bottom:4px;">ข้อห้ามใช้:</span>${info.contraindications.map(c => `<span class="tag tag-danger">${c}</span>`).join('')}</div>` : ''}
+      ${info.precautions ? `<div><span style="font-size:11px;color:var(--text3);display:block;margin-bottom:4px;">ข้อควรระวัง:</span>${info.precautions.map(p => `<span class="tag tag-warn">${p}</span>`).join('')}</div>` : ''}`);
+  }
+
+  // --- Monitoring ---
+  if (info.monitoring && info.monitoring.length) {
+    h += section('Therapeutic Monitoring', `
+      <table class="r-table">
+        <thead><tr><th>พารามิเตอร์</th><th>ความถี่</th><th>ค่าเป้าหมาย</th></tr></thead>
+        <tbody>` +
+      info.monitoring.map(m => `<tr>
+        <td><span class="tag tag-info">${m.parameter||''}</span></td>
+        <td>${m.frequency||'—'}</td>
+        <td style="color:var(--teal)">${m.target||'—'}</td>
+      </tr>`).join('') + `</tbody></table>`);
+  }
+
+  // --- Pregnancy / Lactation ---
+  if (info.pregnancyCategory || info.lactation) {
+    h += section('Pregnancy / Lactation', `
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        ${info.pregnancyCategory ? `<div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;flex:1;min-width:160px;"><div style="font-size:11px;color:var(--text3);margin-bottom:4px;">FDA PREGNANCY CATEGORY</div><div style="font-size:20px;font-weight:600;color:var(--amber);font-family:var(--mono);">${info.pregnancyCategory}</div></div>` : ''}
+        ${info.lactation ? `<div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;flex:2;min-width:200px;font-size:13px;color:var(--text2);line-height:1.6;"><div style="font-size:11px;color:var(--text3);margin-bottom:4px;">LACTATION</div>${info.lactation}</div>` : ''}
+      </div>`);
+  }
+
+  // --- IV Compatibility ---
+  if (info.ivCompatibility) {
+    h += section('IV Compatibility', `
+      <div style="font-size:13px;color:var(--text2);background:var(--bg3);padding:12px;border-radius:var(--radius);line-height:1.7;">${info.ivCompatibility}</div>`);
+  }
+
+  // --- Clinical Pearls ---
+  if (info.clinicalPearls) {
+    h += section('Clinical Pearls', `<div class="pearl-box">💡 ${info.clinicalPearls}</div>`);
+  }
+
+  // --- References ---
+  if (info.references && info.references.length) {
+    h += section('References', `<div class="ref-list">` +
+      info.references.map((r, i) => `
+        <div class="ref-item">
+          <span class="ref-badge">[${i+1}]</span>
+          <div class="ref-content">
+            <div class="ref-source">${r.source||''} ${r.year ? `(${r.year})` : ''}</div>
+            <div class="ref-detail">${r.detail||''}</div>
+          </div>
+        </div>`).join('') + `</div>`);
+  }
+
+  // --- Action buttons ---
+  const drug = info.drugName || query;
+  h += `<div class="action-row">
+    <button class="action-btn" onclick="quickAsk('Renal dose adjustment ของ ${drug} ใน CrCl 15-29 ml/min และผู้ป่วย HD')">Renal adj. CrCl&lt;30</button>
+    <button class="action-btn" onclick="quickAsk('${drug} ใน ICU: การ loading dose, maintenance dose, TDM และ clinical monitoring ที่สำคัญ')">ICU Protocol</button>
+    <button class="action-btn" onclick="quickAsk('${drug} Pediatric dosing แบบ weight-based สำหรับเด็กอายุ 5 ปี น้ำหนัก 20 kg')">Pediatric Dosing</button>
+    <button class="action-btn" onclick="quickAsk('${drug} drug interaction ที่พบบ่อยใน clinical practice พร้อมการจัดการ')">Common Interactions</button>
+    <button class="action-btn" onclick="quickAsk('${drug} ในหญิงตั้งครรภ์และให้นมบุตร ความปลอดภัย ข้อมูลจาก LactMed และ Briggs')">Pregnancy/Lactation</button>
+    <button class="action-btn" onclick="printResult()">🖨️ พิมพ์</button>
+  </div>`;
+
+  h += '</div>';
+  document.getElementById('resultArea').innerHTML = h;
+}
+
+function renderRawResult(text, drug) {
+  document.getElementById('resultArea').innerHTML = `
+  <div class="result-topbar">
+    <div class="result-drug-name">${drug}</div>
+  </div>
+  <div class="result-body">
+    <div style="white-space:pre-wrap;font-size:13px;color:var(--text2);line-height:1.7;">${text}</div>
+    <div class="action-row">
+      <button class="action-btn" onclick="quickAsk('ข้อมูลเพิ่มเติมเกี่ยวกับยา ${drug}')">ข้อมูลเพิ่มเติม</button>
+    </div>
+  </div>`;
+}
+
+function section(title, content) {
+  return `<div class="r-section">
+    <div class="r-section-head">
+      <div class="r-section-title">${title}</div>
+      <div class="r-section-line"></div>
+    </div>
+    ${content}
+  </div>`;
+}
+
+function quickAsk(q) {
+  document.getElementById('drugInput').value = q;
+  searchDrug();
+}
+
+function clearResult() {
+  document.getElementById('drugInput').value = '';
+  document.getElementById('resultArea').innerHTML = `
+    <div class="empty-state">
+      <div class="empty-icon">💊</div>
+      <div class="empty-title">พร้อมรับคำถาม Drug Information</div>
+      <div class="empty-sub">กรอกชื่อยา ตั้งค่าพารามิเตอร์ผู้ป่วย แล้วกดค้นหา</div>
+    </div>`;
+}
+
+// ===== RENAL CALCULATOR =====
+function calcCrCl() {
+  const age = parseFloat(document.getElementById('calc-age').value);
+  const wt  = parseFloat(document.getElementById('calc-weight').value);
+  const scr = parseFloat(document.getElementById('calc-scr').value);
+  const sex = document.getElementById('calc-sex').value;
+  if (!age || !wt || !scr || age <= 0 || wt <= 0 || scr <= 0) {
+    document.getElementById('crclVal').textContent = '—';
+    document.getElementById('ckdStage').innerHTML = '';
+    return;
+  }
+  let crcl = ((140 - age) * wt) / (72 * scr);
+  if (sex === 'female') crcl *= 0.85;
+  crcl = Math.round(crcl * 10) / 10;
+  document.getElementById('crclVal').textContent = crcl;
+  let stage = '';
+  if (crcl >= 90) stage = '<span class="tag tag-ok">G1 — ปกติหรือสูง (≥90)</span>';
+  else if (crcl >= 60) stage = '<span class="tag tag-ok">G2 — ลดเล็กน้อย (60-89)</span>';
+  else if (crcl >= 45) stage = '<span class="tag tag-warn">G3a — ลดปานกลาง (45-59)</span>';
+  else if (crcl >= 30) stage = '<span class="tag tag-warn">G3b — ลดปานกลางถึงรุนแรง (30-44)</span>';
+  else if (crcl >= 15) stage = '<span class="tag tag-major">G4 — ลดรุนแรง (15-29)</span>';
+  else stage = '<span class="tag tag-major">G5 — ไตวาย (&lt;15)</span>';
+  document.getElementById('ckdStage').innerHTML = `<div style="margin-top:8px;">${stage} <span style="font-size:12px;color:var(--text3);margin-left:6px;">CKD Stage</span></div>`;
+}
+
+function calcMDRD() {
+  const age = parseFloat(document.getElementById('mdrd-age').value);
+  const scr = parseFloat(document.getElementById('mdrd-scr').value);
+  const sex = document.getElementById('mdrd-sex').value;
+  const race = document.getElementById('mdrd-race').value;
+  if (!age || !scr) { document.getElementById('mdrdVal').textContent = '—'; return; }
+  let gfr = 175 * Math.pow(scr, -1.154) * Math.pow(age, -0.203);
+  if (sex === 'female') gfr *= 0.742;
+  if (race === 'black') gfr *= 1.212;
+  document.getElementById('mdrdVal').textContent = Math.round(gfr * 10) / 10;
+}
+
+function calcCKDEPI() {
+  const age = parseFloat(document.getElementById('epi-age').value);
+  const scr = parseFloat(document.getElementById('epi-scr').value);
+  const sex = document.getElementById('epi-sex').value;
+  if (!age || !scr) { document.getElementById('epiVal').textContent = '—'; return; }
+  const kappa = sex === 'female' ? 0.7 : 0.9;
+  const alpha = sex === 'female' ? -0.241 : -0.302;
+  const ratio = scr / kappa;
+  const gfr = 142 * Math.pow(Math.min(ratio,1), alpha) * Math.pow(Math.max(ratio,1), -1.200) * Math.pow(0.9938, age) * (sex === 'female' ? 1.012 : 1);
+  document.getElementById('epiVal').textContent = Math.round(gfr * 10) / 10;
+}
+
+function switchCalcTab(tab, el) {
+  ['cg','mdrd','ckdepi'].forEach(t => {
+    document.getElementById(`calc-${t}`).style.display = t === tab ? 'block' : 'none';
+  });
+  document.querySelectorAll('#page-calc .tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+async function searchFromCalc() {
+  const drug = document.getElementById('calcDrug').value.trim();
+  if (!drug) { showNotif('กรุณากรอกชื่อยา'); return; }
+  const crclVal = document.getElementById('crclVal').textContent;
+  if (crclVal !== '—') document.getElementById('crcl').value = crclVal;
+  showPage('search');
+  document.getElementById('drugInput').value = drug;
+  document.querySelector('.qt[data-type="renal"]').classList.add('active');
+  activeQTypes.add('renal');
+  await searchDrug();
+}
+
+// ===== INTERACTION CHECKER =====
+function addIxDrug() {
+  const input = document.getElementById('ixDrugInput');
+  const drug = input.value.trim();
+  if (!drug || ixDrugs.includes(drug)) { input.value = ''; return; }
+  ixDrugs.push(drug);
+  input.value = '';
+  renderIxTags();
+}
+
+function renderIxTags() {
+  document.getElementById('ixDrugTags').innerHTML = ixDrugs.map((d, i) => `
+    <span class="tag tag-info" style="cursor:pointer;" onclick="removeIxDrug(${i})">
+      ${d} ✕
+    </span>`).join('');
+}
+
+function removeIxDrug(i) {
+  ixDrugs.splice(i, 1);
+  renderIxTags();
+}
+
+async function checkInteraction() {
+  if (ixDrugs.length < 2) { showNotif('กรุณาเพิ่มยาอย่างน้อย 2 รายการ'); return; }
+
+  document.getElementById('ixResult').innerHTML = `
+    <div class="result-wrap">
+      <div class="loading-state">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">ตรวจสอบ Interaction ระหว่าง ${ixDrugs.join(', ')}...</div>
+      </div>
+    </div>`;
+
+  const prompt = `คุณเป็น Clinical Pharmacist ผู้เชี่ยวชาญ Drug Interaction
+  
+ตรวจสอบปฏิกิริยาระหว่างยาทุกคู่ใน: ${ixDrugs.join(', ')}
+
+ตอบเป็น JSON บริสุทธิ์:
+{
+  "pairs": [
+    {
+      "drug1": "ยาที่ 1",
+      "drug2": "ยาที่ 2", 
+      "severity": "Major หรือ Moderate หรือ Minor หรือ None",
+      "mechanism": "กลไก",
+      "effect": "ผลที่เกิดขึ้น",
+      "onset": "เร็ว/ปานกลาง/ช้า",
+      "management": "การจัดการ",
+      "references": ["แหล่งอ้างอิง"]
+    }
+  ],
+  "summary": "สรุปรวมและคำแนะนำ",
+  "clinicalAdvice": "คำแนะนำทางคลินิกที่สำคัญ"
+}`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await resp.json();
+    const text = (data.content || []).map(b => b.type === 'text' ? b.text : '').join('\n');
+    let info;
+    try {
+      const clean = text.replace(/```json|```/g,'').trim();
+      const s = clean.indexOf('{'), e = clean.lastIndexOf('}');
+      info = JSON.parse(clean.slice(s, e+1));
+    } catch(e) { info = null; }
+    if (info) renderIxResult(info);
+    else document.getElementById('ixResult').innerHTML = `<div class="result-wrap"><div class="result-body" style="padding:1rem;font-size:13px;color:var(--text2);white-space:pre-wrap;">${text}</div></div>`;
+  } catch(e) {
+    document.getElementById('ixResult').innerHTML = `<div class="result-wrap"><div class="result-body" style="padding:1rem;color:var(--red);font-size:13px;">Error: ${e.message}</div></div>`;
+  }
+}
+
+function renderIxResult(info) {
+  const sevClass = s => s === 'Major' ? 'sev-major' : s === 'Moderate' ? 'sev-moderate' : 'sev-minor';
+  const sevTag   = s => s === 'Major' ? 'tag-major' : s === 'Moderate' ? 'tag-moderate' : s === 'Minor' ? 'tag-minor' : 'tag-ok';
+
+  let h = `<div class="result-wrap">
+  <div class="result-topbar">
+    <div class="result-drug-name">Drug Interaction: ${ixDrugs.join(' + ')}</div>
+  </div>
+  <div class="result-body">`;
+
+  if (info.pairs) {
+    info.pairs.filter(p => p.severity !== 'None').forEach(p => {
+      h += `<div class="ix-card" style="margin-bottom:8px;">
+        <div class="ix-sev-bar ${sevClass(p.severity)}"></div>
+        <div class="ix-body">
+          <div class="ix-top">
+            <span class="ix-drug">${p.drug1} ↔ ${p.drug2}</span>
+            <span class="tag ${sevTag(p.severity)}">${p.severity}</span>
+            ${p.onset ? `<span style="font-size:11px;color:var(--text3);">Onset: ${p.onset}</span>` : ''}
+          </div>
+          ${p.mechanism ? `<div style="font-size:11px;color:var(--text3);margin-bottom:3px;">กลไก: ${p.mechanism}</div>` : ''}
+          <div class="ix-effect">${p.effect||''}</div>
+          ${p.management ? `<div class="ix-management">▶ ${p.management}</div>` : ''}
+          ${p.references ? `<div style="font-size:11px;color:var(--text3);margin-top:4px;">Ref: ${p.references.join(', ')}</div>` : ''}
+        </div>
+      </div>`;
+    });
+    const noneCount = info.pairs.filter(p => p.severity === 'None').length;
+    if (noneCount > 0) h += `<div class="tag tag-ok" style="margin-bottom:8px;">${noneCount} คู่ — ไม่พบ Interaction ที่มีนัยสำคัญ</div>`;
+  }
+
+  if (info.summary) h += `<div class="pearl-box" style="margin-top:1rem;">${info.summary}</div>`;
+  if (info.clinicalAdvice) h += `<div style="margin-top:8px;font-size:13px;color:var(--blue);">💡 ${info.clinicalAdvice}</div>`;
+  h += '</div></div>';
+  document.getElementById('ixResult').innerHTML = h;
+}
+
+// ===== PEDIATRIC CALCULATOR =====
+async function searchPediatric() {
+  const drug = document.getElementById('pedDrug').value.trim();
+  const weight = document.getElementById('pedWeight').value;
+  const age = document.getElementById('pedAge').value;
+  const indication = document.getElementById('pedIndication').value;
+  if (!drug || !weight) { showNotif('กรุณากรอกชื่อยาและน้ำหนัก'); return; }
+
+  document.getElementById('pedResult').innerHTML = `
+    <div class="result-wrap">
+      <div class="loading-state">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">คำนวณโดส ${drug} สำหรับเด็กน้ำหนัก ${weight} kg...</div>
+      </div>
+    </div>`;
+
+  const prompt = `คุณเป็น Pediatric Clinical Pharmacist ผู้เชี่ยวชาญ
+
+คำนวณโดสยา **${drug}** สำหรับเด็ก:
+- น้ำหนัก: ${weight} kg
+${age ? `- อายุ: ${age}` : ''}
+${indication ? `- ข้อบ่งใช้: ${indication}` : ''}
+
+ตอบเป็น JSON บริสุทธิ์:
+{
+  "drugName": "ชื่อยา",
+  "weightKg": ${weight},
+  "dosing": [
+    {
+      "indication": "ข้อบ่งใช้",
+      "dosePerKg": "โดสต่อกิโลกรัม",
+      "calculatedDose": "โดสที่คำนวณได้",
+      "maxDose": "โดสสูงสุด",
+      "route": "ทางให้ยา",
+      "frequency": "ความถี่",
+      "duration": "ระยะเวลา",
+      "notes": "หมายเหตุ"
+    }
+  ],
+  "renalNote": "หมายเหตุเรื่องไต (ถ้ามี)",
+  "formulations": "รูปแบบยาที่เหมาะสมในเด็ก",
+  "monitoring": ["การ monitor"],
+  "warnings": ["คำเตือนสำคัญสำหรับเด็ก"],
+  "references": [{"source":"แหล่งข้อมูล","detail":"รายละเอียด"}]
+}`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await resp.json();
+    const text = (data.content || []).map(b => b.type === 'text' ? b.text : '').join('\n');
+    let info;
+    try {
+      const clean = text.replace(/```json|```/g,'').trim();
+      const s = clean.indexOf('{'), e = clean.lastIndexOf('}');
+      info = JSON.parse(clean.slice(s, e+1));
+    } catch(e) { info = null; }
+    if (info) renderPedResult(info, drug, weight);
+    else document.getElementById('pedResult').innerHTML = `<div class="result-wrap"><div class="result-body" style="padding:1rem;font-size:13px;color:var(--text2);white-space:pre-wrap;">${text}</div></div>`;
+  } catch(e) {
+    document.getElementById('pedResult').innerHTML = `<div class="result-wrap"><div class="result-body" style="padding:1rem;color:var(--red);font-size:13px;">Error: ${e.message}</div></div>`;
+  }
+}
+
+function renderPedResult(info, drug, weight) {
+  let h = `<div class="result-wrap">
+  <div class="result-topbar">
+    <div>
+      <div class="result-drug-name">${info.drugName || drug} — เด็กน้ำหนัก ${weight} kg</div>
+      <div class="result-drug-sub">Pediatric Weight-Based Dosing</div>
+    </div>
+    <span class="badge badge-blue">👶 Pediatric</span>
+  </div>
+  <div class="result-body">`;
+
+  if (info.dosing && info.dosing.length) {
+    h += section('โดสที่คำนวณได้', `
+      <table class="r-table">
+        <thead><tr><th>ข้อบ่งใช้</th><th>โดส/kg</th><th>โดสที่คำนวณ</th><th>Max Dose</th><th>ทางให้/ความถี่</th></tr></thead>
+        <tbody>` +
+      info.dosing.map(d => `<tr>
+        <td>${d.indication||''}</td>
+        <td style="color:var(--text3)">${d.dosePerKg||''}</td>
+        <td><span class="dose-highlight">${d.calculatedDose||''}</span></td>
+        <td style="color:var(--amber)">${d.maxDose||'—'}</td>
+        <td>${d.route||''} ${d.frequency||''}<br><span style="font-size:11px;color:var(--text3)">${d.notes||''}</span></td>
+      </tr>`).join('') + `</tbody></table>`);
+  }
+
+  if (info.formulations) h += section('รูปแบบยา', `<div class="pearl-box">${info.formulations}</div>`);
+
+  if (info.warnings && info.warnings.length) {
+    h += section('คำเตือนสำคัญ', info.warnings.map(w => `<span class="tag tag-danger">${w}</span>`).join(' '));
+  }
+
+  if (info.monitoring && info.monitoring.length) {
+    h += section('การ Monitor', info.monitoring.map(m => `<span class="tag tag-info">${m}</span>`).join(' '));
+  }
+
+  if (info.references && info.references.length) {
+    h += section('References', `<div class="ref-list">` +
+      info.references.map((r, i) => `
+        <div class="ref-item">
+          <span class="ref-badge">[${i+1}]</span>
+          <div class="ref-content">
+            <div class="ref-source">${r.source||''}</div>
+            <div class="ref-detail">${r.detail||''}</div>
+          </div>
+        </div>`).join('') + `</div>`);
+  }
+
+  h += '</div></div>';
+  document.getElementById('pedResult').innerHTML = h;
+}
+
+// ===== UTILITIES =====
+function setStatus(state) {
+  const el = document.getElementById('statusBadge');
+  if (state === 'searching') { el.textContent = '⏳ Searching...'; el.className = 'badge badge-blue'; }
+  else if (state === 'ready') { el.textContent = '● Ready'; el.className = 'badge badge-green'; }
+  else if (state === 'error') { el.textContent = '✕ Error'; el.style.background = 'var(--red-bg)'; el.style.color = 'var(--red)'; }
+}
+
+function showNotif(msg) {
+  const el = document.createElement('div');
+  el.className = 'notif';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+function printResult() {
+  window.print();
+}
+
+// Print styles
+const printStyle = document.createElement('style');
+printStyle.textContent = `
+@media print {
+  .app-shell { grid-template-columns: 1fr; }
+  .sidebar, .topbar, .search-container, .action-row, .disclaimer, .query-types { display: none !important; }
+  body { background: white; color: black; }
+  :root { --bg:#fff;--bg2:#fff;--bg3:#f5f5f5;--bg4:#eee;--border:#ddd;--border2:#ccc;--text:#111;--text2:#444;--text3:#666;--blue:#1a5fa8;--blue-bg:#e8f0fe;--blue-dim:#e8f0fe;--amber:#b45309;--amber-bg:#fff7ed;--red:#b91c1c;--red-bg:#fef2f2;--green:#15803d;--green-bg:#f0fdf4;--purple:#5b21b6;--purple-bg:#ede9fe; }
+}`;
+document.head.appendChild(printStyle);
+</script>
+</body>
+</html>
